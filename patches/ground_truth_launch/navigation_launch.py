@@ -31,6 +31,7 @@ def generate_launch_description():
 
     namespace = LaunchConfiguration("namespace")
     ground_truth = LaunchConfiguration("ground_truth")
+    terrain = LaunchConfiguration("terrain")
     use_sim_time = LaunchConfiguration("use_sim_time")
     autostart = LaunchConfiguration("autostart")
     params_file = LaunchConfiguration("params_file")
@@ -77,6 +78,12 @@ def generate_launch_description():
         "ground_truth",
         default_value="False",
         description="Use nav_mission ground_truth_tf and skip point_lio-based auxiliary nodes",
+    )
+
+    declare_terrain_cmd = DeclareLaunchArgument(
+        "terrain",
+        default_value="False",
+        description="Start optional terrain_analysis nodes (not needed when intensity_voxel_layer is disabled)",
     )
 
     declare_use_sim_time_cmd = DeclareLaunchArgument(
@@ -128,7 +135,7 @@ def generate_launch_description():
         output="screen",
         respawn=use_respawn,
         respawn_delay=2.0,
-        condition=IfCondition(PythonExpression(["not ", ground_truth])),
+        condition=IfCondition(terrain),
         arguments=["--ros-args", "--log-level", log_level],
         parameters=[configured_params],
     )
@@ -140,7 +147,7 @@ def generate_launch_description():
         output="screen",
         respawn=use_respawn,
         respawn_delay=2.0,
-        condition=IfCondition(PythonExpression(["not ", ground_truth])),
+        condition=IfCondition(terrain),
         arguments=["--ros-args", "--log-level", log_level],
         parameters=[configured_params],
     )
@@ -402,6 +409,7 @@ def generate_launch_description():
     # Declare the launch options
     ld.add_action(declare_namespace_cmd)
     ld.add_action(declare_ground_truth_cmd)
+    ld.add_action(declare_terrain_cmd)
     ld.add_action(declare_use_sim_time_cmd)
     ld.add_action(declare_params_file_cmd)
     ld.add_action(declare_autostart_cmd)

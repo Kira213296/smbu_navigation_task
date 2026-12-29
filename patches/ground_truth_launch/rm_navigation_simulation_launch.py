@@ -35,6 +35,7 @@ def generate_launch_description():
     namespace = LaunchConfiguration("namespace")
     slam = LaunchConfiguration("slam")
     ground_truth = LaunchConfiguration("ground_truth")
+    terrain = LaunchConfiguration("terrain")
     world = LaunchConfiguration("world")
     map_yaml_file = LaunchConfiguration("map")
     prior_pcd_file = LaunchConfiguration("prior_pcd_file")
@@ -73,6 +74,12 @@ def generate_launch_description():
         "ground_truth",
         default_value="False",
         description="VM fallback: use Gazebo ground-truth odometry and static map->odom; skips point_lio and small_gicp",
+    )
+
+    declare_terrain_cmd = DeclareLaunchArgument(
+        "terrain",
+        default_value="False",
+        description="Start optional terrain_analysis obstacle nodes (disabled for this VM; costmap voxel layer is off)",
     )
 
     declare_world_cmd = DeclareLaunchArgument(
@@ -168,6 +175,7 @@ def generate_launch_description():
             "namespace": namespace,
             "slam": slam,
             "ground_truth": ground_truth,
+            "terrain": terrain,
             "map": map_yaml_file,
             "prior_pcd_file": prior_pcd_file,
             "use_sim_time": use_sim_time,
@@ -193,6 +201,7 @@ def generate_launch_description():
     ld.add_action(declare_namespace_cmd)
     ld.add_action(declare_slam_cmd)
     ld.add_action(declare_ground_truth_cmd)
+    ld.add_action(declare_terrain_cmd)
     ld.add_action(declare_world_cmd)
     ld.add_action(declare_map_yaml_cmd)
     ld.add_action(declare_prior_pcd_file_cmd)

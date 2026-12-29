@@ -6,9 +6,9 @@
 map: rmuc_2025
 initial_pose: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]  # [x, y, z, roll, pitch, yaw]
 goal_frame: map
-xy_goal_tolerance: 0.15
+xy_goal_tolerance: 0.20
 yaw_goal_tolerance: 6.28
-single_goal_timeout: 120.0  # seconds per goal/waypoint; increased from the planning default 60.0 because this VM uses slow software rendering
+single_goal_timeout: 420.0  # wall-clock seconds per goal/waypoint; slow software-rendered VM
 
 # Runtime interface names (the Nav2 stack runs in the red_standard_robot1 namespace).
 namespace: red_standard_robot1

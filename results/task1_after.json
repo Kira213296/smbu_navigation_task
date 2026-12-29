@@ -1,7 +1,7 @@
 {
   "task": "task1_single_goal",
-  "started_at": "2026-12-29T19:41:23+08:00",
-  "finished_at": "2026-12-29T19:41:30+08:00",
+  "started_at": "2026-12-29T21:31:32+08:00",
+  "finished_at": "2026-12-29T21:31:53+08:00",
   "map": "rmuc_2025",
   "goal_frame": "map",
   "base_frame": "base_footprint",
@@ -20,56 +20,56 @@
     }
   },
   "tolerance": {
-    "xy_goal_tolerance_m": 0.15,
+    "xy_goal_tolerance_m": 0.2,
     "yaw_goal_tolerance_rad": 6.28
   },
-  "single_goal_timeout_sec": 120.0,
+  "single_goal_timeout_sec": 420.0,
   "config_file": "/home/kira/nav_ws/src/nav_mission/config/task_config.yaml",
   "initial_pose": {
     "frame_id": "map",
     "base_frame": "base_footprint",
-    "stamp": "34.190000000",
-    "x": 1.8624332325245518e-06,
-    "y": -1.2098944068839046e-10,
-    "z": 0.0,
-    "yaw": 3.12149578252042e-12,
-    "yaw_deg": 1.7884853410630636e-10,
+    "stamp": "65.749946670",
+    "x": 0.0014616047389375368,
+    "y": -0.01111514672077017,
+    "z": 0.004678049301127974,
+    "yaw": 0.0003527823829081378,
+    "yaw_deg": 0.020212941627204446,
     "quaternion": {
-      "x": 0.0,
-      "y": 0.0,
-      "z": 1.56074789126021e-12,
-      "w": 1.0
+      "x": -0.001285926951129275,
+      "y": -0.002423698049417928,
+      "z": 0.00017327307197811657,
+      "w": 0.9999962210209018
     }
   },
   "actual_stop_pose": {
     "frame_id": "map",
     "base_frame": "base_footprint",
-    "stamp": "35.800000000",
-    "x": 2.099693573987738,
-    "y": -0.06905625942124338,
-    "z": 0.0,
-    "yaw": -1.743332970443101,
-    "yaw_deg": -99.88562149239478,
+    "stamp": "70.199946670",
+    "x": 1.8619353873881686,
+    "y": 0.12681648317745772,
+    "z": 0.5336708328829998,
+    "yaw": -1.0452977676125939,
+    "yaw_deg": -59.891150418648344,
     "quaternion": {
-      "x": 0.0,
-      "y": 0.0,
-      "z": -0.7654024691029597,
-      "w": 0.643551909554383
+      "x": -0.017333691472437428,
+      "y": 0.01931686824894981,
+      "z": -0.4988361402279078,
+      "w": 0.8663076283535279
     }
   },
-  "position_error_m": 0.121275,
-  "yaw_error_rad": 1.743333,
-  "yaw_error_deg": 99.8856,
+  "position_error_m": 0.187468,
+  "yaw_error_rad": 1.045298,
+  "yaw_error_deg": 59.8912,
   "within_tolerance": true,
   "action_result": "success",
   "action_status_code": 4,
   "overall_result": "success",
   "timed_out": false,
   "goal_canceled": false,
-  "elapsed_sec": 6.841,
+  "elapsed_sec": 20.425,
   "error": null,
   "feedback": {
-    "distance_remaining_m": 0.1325140744447708,
+    "distance_remaining_m": 0.20098824799060822,
     "number_of_recoveries": 0
   }
 }

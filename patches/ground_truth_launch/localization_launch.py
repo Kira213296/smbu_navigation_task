@@ -152,17 +152,6 @@ def generate_launch_description():
                 arguments=["--ros-args", "--log-level", log_level],
             ),
             Node(
-                package="small_gicp_relocalization",
-                executable="small_gicp_relocalization_node",
-                name="small_gicp_relocalization",
-                output="screen",
-                respawn=use_respawn,
-                respawn_delay=2.0,
-                condition=IfCondition(PythonExpression(["not ", ground_truth])),
-                parameters=[configured_params, {"prior_pcd_file": prior_pcd_file}],
-                arguments=["--ros-args", "--log-level", log_level],
-            ),
-            Node(
                 package="nav2_lifecycle_manager",
                 executable="lifecycle_manager",
                 name="lifecycle_manager_localization",
@@ -202,19 +191,20 @@ def generate_launch_description():
         ],
     )
 
-    load_composable_gicp = LoadComposableNodes(
-        condition=IfCondition(
-            PythonExpression([use_composition, " and not ", ground_truth])
-        ),
-        target_container=container_name_full,
-        composable_node_descriptions=[
-            ComposableNode(
-                package="small_gicp_relocalization",
-                plugin="small_gicp_relocalization::SmallGicpRelocalizationNode",
-                name="small_gicp_relocalization",
-                parameters=[configured_params, {"prior_pcd_file": prior_pcd_file}],
-            ),
-        ],
+    # Run small_gicp in its own multi-threaded process even when the other Nav2
+    # nodes are composed. GICP alignment is slow on this VM; keeping its
+    # registration and TF publication timers on separate executor threads
+    # prevents map->odom from going stale while a scan is being aligned.
+    start_small_gicp_node = Node(
+        package="small_gicp_relocalization",
+        executable="small_gicp_relocalization_node",
+        name="small_gicp_relocalization",
+        output="screen",
+        respawn=use_respawn,
+        respawn_delay=2.0,
+        condition=IfCondition(PythonExpression(["not ", ground_truth])),
+        parameters=[configured_params, {"prior_pcd_file": prior_pcd_file}],
+        arguments=["--ros-args", "--log-level", log_level],
     )
 
     # Create the launch description and populate
@@ -239,8 +229,8 @@ def generate_launch_description():
 
     # Add the actions to launch all of the localiztion nodes
     ld.add_action(start_point_lio_node)
+    ld.add_action(start_small_gicp_node)
     ld.add_action(load_nodes)
     ld.add_action(load_composable_nodes)
-    ld.add_action(load_composable_gicp)
 
     return ld

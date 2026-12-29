@@ -1,6 +1,5 @@
 digraph G {
-"odom" -> "base_footprint"[label=" Broadcaster: default_authority\nAverage rate: 619.247\nBuffer length: 0.956\nMost recent transform: 19.589\nOldest transform: 18.633\n"];
-"map" -> "odom"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"map" -> "odom"[label=" Broadcaster: default_authority\nAverage rate: 106.566\nBuffer length: 0.929\nMost recent transform: 84.348\nOldest transform: 83.419\n"];
 "armor_support_frame_0" -> "armor_0"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
 "chassis" -> "armor_support_frame_0"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
 "armor_support_frame_1" -> "armor_1"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
@@ -10,20 +9,21 @@ digraph G {
 "armor_support_frame_3" -> "armor_3"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
 "chassis" -> "armor_support_frame_3"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
 "base_footprint" -> "chassis"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
+"odom" -> "base_footprint"[label=" Broadcaster: default_authority\nAverage rate: 7.778\nBuffer length: 0.9\nMost recent transform: 84.149947\nOldest transform: 83.249947\n"];
 "chassis" -> "front_mid360"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
 "gimbal_yaw_odom" -> "gimbal_pitch_odom"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
-"chassis" -> "gimbal_yaw_odom"[label=" Broadcaster: default_authority\nAverage rate: 20.0\nBuffer length: 0.9\nMost recent transform: 19.565\nOldest transform: 18.665\n"];
+"chassis" -> "gimbal_yaw_odom"[label=" Broadcaster: default_authority\nAverage rate: 21.111\nBuffer length: 0.9\nMost recent transform: 84.33\nOldest transform: 83.43\n"];
 "chassis" -> "light_indicator"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
 "gimbal_pitch" -> "speed_monitor"[label=" Broadcaster: default_authority\nAverage rate: 10000.0\nBuffer length: 0.0\nMost recent transform: 0.0\nOldest transform: 0.0\n"];
-"gimbal_yaw" -> "gimbal_pitch"[label=" Broadcaster: default_authority\nAverage rate: 20.0\nBuffer length: 0.9\nMost recent transform: 19.565\nOldest transform: 18.665\n"];
-"chassis" -> "front_left_wheel"[label=" Broadcaster: default_authority\nAverage rate: 20.0\nBuffer length: 0.9\nMost recent transform: 19.565\nOldest transform: 18.665\n"];
-"chassis" -> "front_right_wheel"[label=" Broadcaster: default_authority\nAverage rate: 20.0\nBuffer length: 0.9\nMost recent transform: 19.565\nOldest transform: 18.665\n"];
-"gimbal_pitch_odom" -> "gimbal_yaw"[label=" Broadcaster: default_authority\nAverage rate: 20.0\nBuffer length: 0.9\nMost recent transform: 19.565\nOldest transform: 18.665\n"];
-"chassis" -> "rear_left_wheel"[label=" Broadcaster: default_authority\nAverage rate: 20.0\nBuffer length: 0.9\nMost recent transform: 19.565\nOldest transform: 18.665\n"];
-"chassis" -> "rear_right_wheel"[label=" Broadcaster: default_authority\nAverage rate: 20.0\nBuffer length: 0.9\nMost recent transform: 19.565\nOldest transform: 18.665\n"];
-"gimbal_yaw" -> "gimbal_yaw_fake"[label=" Broadcaster: default_authority\nAverage rate: 247.423\nBuffer length: 0.776\nMost recent transform: 19.59\nOldest transform: 18.814\n"];
+"gimbal_yaw" -> "gimbal_pitch"[label=" Broadcaster: default_authority\nAverage rate: 21.111\nBuffer length: 0.9\nMost recent transform: 84.33\nOldest transform: 83.43\n"];
+"chassis" -> "front_left_wheel"[label=" Broadcaster: default_authority\nAverage rate: 21.111\nBuffer length: 0.9\nMost recent transform: 84.33\nOldest transform: 83.43\n"];
+"chassis" -> "front_right_wheel"[label=" Broadcaster: default_authority\nAverage rate: 21.111\nBuffer length: 0.9\nMost recent transform: 84.33\nOldest transform: 83.43\n"];
+"gimbal_pitch_odom" -> "gimbal_yaw"[label=" Broadcaster: default_authority\nAverage rate: 21.111\nBuffer length: 0.9\nMost recent transform: 84.33\nOldest transform: 83.43\n"];
+"chassis" -> "rear_left_wheel"[label=" Broadcaster: default_authority\nAverage rate: 21.111\nBuffer length: 0.9\nMost recent transform: 84.33\nOldest transform: 83.43\n"];
+"chassis" -> "rear_right_wheel"[label=" Broadcaster: default_authority\nAverage rate: 21.111\nBuffer length: 0.9\nMost recent transform: 84.33\nOldest transform: 83.43\n"];
+"gimbal_yaw" -> "gimbal_yaw_fake"[label=" Broadcaster: default_authority\nAverage rate: 239.186\nBuffer length: 0.786\nMost recent transform: 84.35\nOldest transform: 83.564\n"];
 edge [style=invis];
  subgraph cluster_legend { style=bold; color=black; label ="view_frames Result";
-"Recorded at time: 1798544408.5415623"[ shape=plaintext ] ;
+"Recorded at time: 1798551219.8611727"[ shape=plaintext ] ;
 }->"map";
 }

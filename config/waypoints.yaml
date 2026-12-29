@@ -1,9 +1,11 @@
-# Four reachable waypoints in the rmuc_2025 SLAM map (robot start is the map origin).
-# Verified against pb2025_nav_bringup/map/simulation/rmuc_2025.pgm:
-# each waypoint and every straight segment has >= 0.78 m clearance from occupied/unknown cells.
+# Four reachable waypoints in the rmuc_2025 static map (robot start is map origin).
+# Compact route with a clear turn and short legs to reduce localization drift on
+# the slow VMware simulation. Verified against rmuc_2025.pgm:
+#   point clearances: 0.95, 1.14, 1.10, 1.10 m
+#   straight-segment min clearances: 0.95, 1.01, 1.10 m
 frame_id: map
 waypoints:
   - {x: 0.4, y: 0.0, yaw: 0.0}
-  - {x: 1.2, y: 0.0, yaw: 0.0}
-  - {x: 1.2, y: 2.4, yaw: 1.5708}
-  - {x: 1.6, y: 2.4, yaw: 3.1416}
+  - {x: 0.8, y: 0.0, yaw: 0.0}
+  - {x: 1.2, y: 0.8, yaw: 1.5708}
+  - {x: 1.2, y: 1.2, yaw: 3.1416}

@@ -1,22 +1,39 @@
-date: 2026-12-29 12:50:50 CST
+date: 2026-12-29 22:25 CST
 os: Ubuntu 22.04.5 LTS
 kernel: 6.8.0-163-generic
+host: Windows VMware Workstation guest
 ROS_DISTRO: humble
 nav2_bringup_version: 1.1.20
 nav2_bringup_prefix: /opt/ros/humble
 nav2_simple_commander_available: yes
-slam_toolbox_prefix: /opt/ros/humble
-point_lio_timestamp_unit: timestamp_unit: 0                                 # the unit of time/t field in the PointCloud2 rostopic: 0-second, 1-milisecond, 2-microsecond, 3-nanosecond.
-
-# Final verification run (edited 2026-12-29 19:47 CST)
-host: Windows VMware Workstation, Ubuntu 22.04.5 guest
 rendering: LIBGL_ALWAYS_SOFTWARE=1, GALLIUM_DRIVER=llvmpipe (required for valid gpu_lidar returns)
-nav2_mode_used_for_final_results: ground_truth:=True (Gazebo /red_standard_robot1/chassis_odometry_gt)
+
 map: rmuc_2025 (583 x 324 cells, 0.05 m/cell, origin [-3.58, -9.44, 0])
-gazebo_spawn_world_pose: [3.4, 9.5, 0.28], yaw=0.0 -> map offset [-3.4, -9.5]
+gazebo_spawn_world_pose: [3.4, 9.5, 0.28], yaw=0.0
 namespace: /red_standard_robot1
 actions: /red_standard_robot1/navigate_to_pose, /red_standard_robot1/follow_waypoints
-task1_before: success, position_error_m=0.134112, elapsed_sec=17.374
-task1_after: success, position_error_m=0.121275, elapsed_sec=6.841
-task3_waypoints: success, 4/4 waypoints, total_elapsed_sec=23.209
-waypoint_follower.stop_on_failure_runtime: True
+goal_frame: map
+nav_robot_base_frame: gimbal_yaw_fake
+record_base_frame: base_footprint
+xy_goal_tolerance_m: 0.20 (upstream was 0.15; raised for slow-VM control margin)
+yaw_goal_tolerance_rad: 6.28 (upstream value; effectively ignores yaw)
+single_goal_timeout_sec: 420.0 (wall clock; upstream planning default was 60.0)
+
+official_localization_mode: slam:=False ground_truth:=False terrain:=False
+official_localization_modules: point_lio + loam_interface + sensor_scan_generation + small_gicp_relocalization
+small_gicp_final_config: num_threads=1, num_neighbors=8, global_leaf_size=0.3, registered_leaf_size=0.2, max_dist_sq=1.0
+small_gicp_node_executor: MultiThreadedExecutor, standalone executable small_gicp_relocalization_node
+controller_limits: v_linear=[-0.4,0.4], v_angular=[-0.6,0.6], smoother max=[0.4,0.4,0.6]
+costmap_layers: static_layer + inflation_layer (intensity_voxel_layer disabled)
+terrain_analysis_nodes: disabled via terrain:=False (not used after voxel layer disabled)
+tf_stop_set: front_rplidar_a2, front_industrial_camera, front_industrial_camera_optical_frame
+tf_nodes_before: 27
+tf_nodes_after: 24
+stop_on_failure_config: true
+stop_on_failure_runtime_observed: True
+
+task1_before_official: success, position_error_m=0.055712, yaw_error_rad=2.644864, elapsed_sec=92.783, tolerance=0.20, recoveries=0
+task1_after_official: success, position_error_m=0.187468, yaw_error_rad=1.045298, elapsed_sec=20.425, tolerance=0.20, recoveries=0
+task3_official_last_attempt: failed, missed_waypoints=[0], waypoints1-3 not_executed, total_elapsed_sec=74.104
+task3_official_previous_attempt: failed at waypoint 2, missed_waypoints=[2], waypoint 3 not_executed
+task3_ground_truth_fallback_reference: success 4/4 (non-compliant; stored under results/reference_ground_truth only)
