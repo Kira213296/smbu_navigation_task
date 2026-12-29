@@ -1,0 +1,22 @@
+date: 2026-12-29 12:50:50 CST
+os: Ubuntu 22.04.5 LTS
+kernel: 6.8.0-163-generic
+ROS_DISTRO: humble
+nav2_bringup_version: 1.1.20
+nav2_bringup_prefix: /opt/ros/humble
+nav2_simple_commander_available: yes
+slam_toolbox_prefix: /opt/ros/humble
+point_lio_timestamp_unit: timestamp_unit: 0                                 # the unit of time/t field in the PointCloud2 rostopic: 0-second, 1-milisecond, 2-microsecond, 3-nanosecond.
+
+# Final verification run (edited 2026-12-29 19:47 CST)
+host: Windows VMware Workstation, Ubuntu 22.04.5 guest
+rendering: LIBGL_ALWAYS_SOFTWARE=1, GALLIUM_DRIVER=llvmpipe (required for valid gpu_lidar returns)
+nav2_mode_used_for_final_results: ground_truth:=True (Gazebo /red_standard_robot1/chassis_odometry_gt)
+map: rmuc_2025 (583 x 324 cells, 0.05 m/cell, origin [-3.58, -9.44, 0])
+gazebo_spawn_world_pose: [3.4, 9.5, 0.28], yaw=0.0 -> map offset [-3.4, -9.5]
+namespace: /red_standard_robot1
+actions: /red_standard_robot1/navigate_to_pose, /red_standard_robot1/follow_waypoints
+task1_before: success, position_error_m=0.134112, elapsed_sec=17.374
+task1_after: success, position_error_m=0.121275, elapsed_sec=6.841
+task3_waypoints: success, 4/4 waypoints, total_elapsed_sec=23.209
+waypoint_follower.stop_on_failure_runtime: True
