@@ -1,7 +1,8 @@
 # small_gicp_relocalization 慢仿真兼容补丁
 
-本目录是上游 `small_gicp_relocalization`（SMBU 仓库中的定位模块）在 4 核软件渲染 VM 中
-验证通过的源码补丁。**GICP 配准算法本身没有改动**，只修改执行调度、时间戳、线程安全和线程数使用：
+本目录是上游 `small_gicp_relocalization`（SMBU 仓库中的定位模块）的源码补丁，最终在
+8 vCPU、软件渲染、RTF 0.2 的 VM 中完成全部导航任务。**GICP 配准算法本身没有改动**，
+只修改执行调度、时间戳、线程安全和线程数使用：
 
 1. `publishTransform()` 用 `this->now()` 给 `map->odom` 打时间戳；
 2. 为配准定时器和 20 Hz TF 发布定时器使用独立的 mutually-exclusive 回调组，并保存回调组 `shared_ptr` 为成员，
@@ -39,4 +40,6 @@ registered_leaf_size: 0.15
 max_dist_sq: 1.0
 ```
 
-该配置在慢 VM 上仍只能保证部分单点任务成功，无法稳定完成整个四路点路线（详见根目录 README 第 6 节）。
+最终在该配置下，任务一停发前/停发后单点导航与任务三四路点 `FollowWaypoints` 均成功；
+任务三四点误差为 `0.170597 / 0.115108 / 0.142094 / 0.123427 m`，全部 ≤0.20 m。
+调试过程与最终统一配置见根目录 README 第 4、6 节。

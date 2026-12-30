@@ -87,6 +87,7 @@ def main() -> int:
         xy_tol = float(cfg["xy_goal_tolerance"])
         yaw_tol = float(cfg["yaw_goal_tolerance"])
         timeout_sec = float(cfg["single_goal_timeout"])
+        initial_pose_wait = float(cfg.get("initial_pose_wait_timeout", 15.0))
         goal_x = float(node.get_parameter("goal_x").value)
         goal_y = float(node.get_parameter("goal_y").value)
         goal_yaw_input = float(node.get_parameter("goal_yaw").value)
@@ -135,7 +136,9 @@ def main() -> int:
 
         result["initial_pose"] = None
         try:
-            result["initial_pose"] = tf_cache.lookup_pose(frame, base_frame, timeout_sec=15.0)
+            result["initial_pose"] = tf_cache.lookup_pose(
+                frame, base_frame, timeout_sec=initial_pose_wait
+            )
         except Exception as exc:  # noqa: BLE001
             result["initial_pose_error"] = str(exc)
 

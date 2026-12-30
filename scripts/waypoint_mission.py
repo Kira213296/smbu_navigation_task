@@ -95,6 +95,7 @@ def main() -> int:
         xy_tol = float(cfg["xy_goal_tolerance"])
         yaw_tol = float(cfg["yaw_goal_tolerance"])
         timeout_sec = float(cfg["single_goal_timeout"])
+        initial_pose_wait = float(cfg.get("initial_pose_wait_timeout", 15.0))
         raw_waypoints = wp_cfg.get("waypoints") or []
         if not isinstance(raw_waypoints, list) or not raw_waypoints:
             raise ValueError(f"no waypoints found in {waypoints_path}")
@@ -181,7 +182,9 @@ def main() -> int:
         tf_cache = TfPoseCache(node, cfg["tf_topic"], cfg["tf_static_topic"])
         cmd_pub = node.create_publisher(Twist, cfg["cmd_vel_topic"], 10)
         try:
-            result["initial_pose"] = tf_cache.lookup_pose(frame, base_frame, timeout_sec=15.0)
+            result["initial_pose"] = tf_cache.lookup_pose(
+                frame, base_frame, timeout_sec=initial_pose_wait
+            )
         except Exception as exc:  # noqa: BLE001
             result["initial_pose_error"] = str(exc)
 
@@ -363,7 +366,11 @@ def main() -> int:
                 entry["status"] = "success"
                 if i in started_wall:
                     entry["elapsed_sec"] = round(finish_wall - started_wall[i], 3)
-                pose = final_pose
+                # Use the closest approach observed during the final waypoint
+                # too. The robot may still coast/settle after Nav2's goal
+                # checker has already declared success, so the post-action
+                # pose can be slightly further away than the arrival pose.
+                pose = best_pose_by_index.get(i, final_pose)
             elif i in failure_indices:
                 if timed_out and i == timeout_index:
                     entry["status"] = "timeout"

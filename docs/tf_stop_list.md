@@ -23,14 +23,14 @@ ros2 run tf2_tools view_frames --ros-args \
 
 | 导出 | 时间（CST） | 坐标系数 | 边数/变换数 | 证据文件 |
 | --- | --- | --- | --- | --- |
-| 停发前（原始机器人描述） | 2026-12-29 21:39:47 | 27 | 26 | `tf_before.pdf/.gv/_edges.txt` |
-| 停发后（删除相机与 2D 雷达实例） | 2026-12-29 21:33:40 | 24 | 23 | `tf_after.pdf/.gv/_edges.txt` |
+| 停发前（原始机器人描述） | 2026-12-30 17:22:41 | 27 | 26 | `tf_before.pdf/.gv/_edges.txt` |
+| 停发后（删除相机与 2D 雷达实例） | 2026-12-30 17:27:11 | 24 | 23 | `tf_after.pdf/.gv/_edges.txt` |
 
 停发后官方定位的动态发布频率（`tf_after.gv` 标注）：
 
-- `map -> odom`：平均约 **106.6 Hz**（`small_gicp_relocalization`）
-- `odom -> base_footprint`：平均约 **7.78 Hz**（`sensor_scan_generation` + `loam_interface`）
-- `gimbal_yaw -> gimbal_yaw_fake`：平均约 **239.2 Hz**（`fake_vel_transform`）
+- `map -> odom`：停发前约 **101.4 Hz**，停发后约 **53.2 Hz**（`small_gicp_relocalization`，随 GICP 负载波动）
+- `odom -> base_footprint`：停发前约 **10.0 Hz**，停发后约 **7.2 Hz**（`sensor_scan_generation` + `loam_interface`）
+- `gimbal_yaw -> gimbal_yaw_fake`：停发前约 **157.5 Hz**，停发后约 **115.2 Hz**（`fake_vel_transform`）
 - 其余固定关节由 `robot_state_publisher` 发布（`view_frames` 对静态/固定变换显示 10000 的汇总值）
 
 ## 2. 导航实际查询的坐标变换与各模块坐标系
@@ -108,7 +108,7 @@ yaw_goal_tolerance: 6.28
 停发脚本执行结果（原始描述已备份）：
 
 ```text
-Backup: /home/kira/nav_ws/.backup_simulation_robot_xmacro_before_tf_prune_20261229_214245
+Backup: /home/kira/nav_ws/.backup_simulation_robot_xmacro_before_tf_prune_20261230_172518
 Removed xmacro_block rplidar_a2: 1
 Removed xmacro_block industrial_camera: 1
 frame front_rplidar_a2: absent
@@ -123,7 +123,7 @@ URDF frame validation passed.
 
 停发后的 `tf_after_edges.txt` 中也检索不到 `front_rplidar_a2` 与 `front_industrial_camera`。
 完整的停发前备份位于 Ubuntu：
-`~/nav_ws/.backup_simulation_robot_xmacro_before_tf_prune_20261229_214245`。
+`~/nav_ws/.backup_simulation_robot_xmacro_before_tf_prune_20261230_172518`。
 
 ## 4. 停发后重跑结果（同一目标点）
 
@@ -138,10 +138,11 @@ ros2 run nav_mission single_goal.py --ros-args \
 结果见 `results/task1_after.json`：
 
 - `action_result`: `success`，`overall_result`: `success`
-- 实际停点：`(1.8619, 0.1268)`，位置误差 **0.187468 m**（容差 0.20 m）
-- 朝向误差：1.045298 rad（配置容差 6.28 rad）
-- 用时：20.425 s，恢复次数：0
-- 初始位姿为 `map=(0.00034,-0.01073,yaw≈0)`（与停发前任务一使用同一地图原点与目标）
+- 实际停点：`(2.05594, 0.04558)`，位置误差 **0.072160 m**（容差 0.20 m）
+- 朝向误差：0.660134 rad（配置容差 6.28 rad）
+- 用时：13.218 s，恢复次数：0
+- 初始位姿接近 `map=(0,0,yaw≈0)`（与停发前任务一使用同一地图原点与目标）
 
-任务二“停发前后树差异”与“停发后同目标重跑成功”均有官方链证据。任务三的官方链结果未通过，
-见 README 第 6 节；任务三的成功数据来自被明确标注为非合规参考的 Gazebo 真值回退模式。
+任务二“停发前后树差异”与“停发后同目标重跑成功”均有官方链证据。最终三次任务均在
+8 vCPU、软件渲染、RTF 0.2、GICP 2 线程的同一套配置下完成；任务三 `FollowWaypoints` 4/4 成功，
+误差均 ≤0.20 m（见 `results/task3_waypoints.json` 与 README 第 4.4 节）。

@@ -9,6 +9,7 @@ goal_frame: map
 xy_goal_tolerance: 0.20
 yaw_goal_tolerance: 6.28
 single_goal_timeout: 420.0  # wall-clock seconds per goal/waypoint; slow software-rendered VM
+initial_pose_wait_timeout: 600.0  # wait for small_gicp's first map->base_footprint TF
 
 # Runtime interface names (the Nav2 stack runs in the red_standard_robot1 namespace).
 namespace: red_standard_robot1
