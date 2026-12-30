@@ -62,6 +62,8 @@ nav_mission/
 │   ├── nav_utils.py
 │   ├── single_goal.py
 │   ├── waypoint_mission.py
+│   ├── wait_nav_and_run_single_goal.sh  # 等导航生命周期 active 后立即运行单点任务
+│   ├── wait_nav_and_run_waypoints.sh    # 等导航生命周期 active 后立即运行路点任务
 │   └── ground_truth_tf.py              # 仅用于非合规对照实验的真值 TF 节点
 ├── patches/
 │   ├── ground_truth_launch/            # 带 ground_truth/terrain 开关的 4 个 Nav2 launch
@@ -74,7 +76,7 @@ nav_mission/
 └── results/
     ├── task1_before.json               # 官方链，停发前，成功
     ├── task1_after.json                # 官方链，停发后，成功
-    ├── task3_waypoints.json            # 官方链，最后一次失败运行（如实记录）
+    ├── task3_waypoints.json            # 官方链，四路点全部成功
     └── reference_ground_truth/         # 非合规真值回退参考结果（不算验收）
 ```
 
@@ -126,8 +128,11 @@ ros2 launch rmu_gazebo_simulator bringup_sim.launch.py
 
 ```bash
 source ~/nav_ws/install/setup.bash
-ros2 launch pb2025_nav_bringup rm_navigation_simulation_launch.py \
-  world:=rmuc_2025 slam:=False ground_truth:=False terrain:=False use_rviz:=False
+rm -f /tmp/nav2_sim.log
+PYTHONUNBUFFERED=1 stdbuf -oL -eL ros2 launch pb2025_nav_bringup \
+  rm_navigation_simulation_launch.py \
+  world:=rmuc_2025 slam:=False ground_truth:=False terrain:=False use_rviz:=False \
+  2>&1 | tee /tmp/nav2_sim.log
 ```
 
 - `slam:=False`：加载静态 `rmuc_2025` 地图；
@@ -152,23 +157,29 @@ source ~/nav_ws/install/setup.bash
 **任务一（停发前，默认写 `results/task1_before.json`）**
 
 ```bash
-ros2 run nav_mission single_goal.py --ros-args \
-  -p goal_x:=2.0 -p goal_y:=0.0 -p goal_yaw:=0.0
+ros2 run nav_mission wait_nav_and_run_single_goal.sh \
+  /tmp/nav2_sim.log results/task1_before.json 2.0 0.0 0.0
 ```
 
 **任务二（停发 TF 后，沿用同一目标，写 `results/task1_after.json`）**
 
 ```bash
-ros2 run nav_mission single_goal.py --ros-args \
-  -p goal_x:=2.0 -p goal_y:=0.0 -p goal_yaw:=0.0 \
-  -p output:=results/task1_after.json
+ros2 run nav_mission wait_nav_and_run_single_goal.sh \
+  /tmp/nav2_sim.log results/task1_after.json 2.0 0.0 0.0
 ```
 
 **任务三（官方 `FollowWaypoints`）**
 
 ```bash
-ros2 run nav_mission waypoint_mission.py
+ros2 run nav_mission wait_nav_and_run_waypoints.sh /tmp/nav2_sim.log
 ```
+
+两个 `wait_nav_and_run_*.sh` 是仓库内交付的正式运行入口：脚本只匹配
+`lifecycle_manager_navigation ... Managed nodes are active`（不会误匹配 localization 管理器），
+确认导航生命周期激活后立即启动对应任务；任务脚本再以
+`initial_pose_wait_timeout=600 s` 等待 `map→base_footprint` TF，第一帧可用就发送目标。
+因此不要在启动 Nav2 后人工等待或运行探针。底层仍分别是 `single_goal.py` 与
+`waypoint_mission.py`；若 Nav2 已确认 active，也可以直接 `ros2 run nav_mission <脚本>`。
 
 结果同时镜像到 `/mnt/hgfs/share/nav_logs/nav_mission_results/`（Windows 侧为
 `D:\share\nav_logs\nav_mission_results\`）。
@@ -252,6 +263,10 @@ waypoints:
 - `stop_on_failure` 在配置中为 `true`，运行时查询为 `Boolean value is: True`。
 - 每个路点的记录位姿采用任务执行期间 20 Hz（仿真时钟）采样中“离目标最近”的有效位姿，
   避免在收到下一个路点反馈、机器人已开始移动后再采样，或终点过冲后采样的滞后误差。
+- 失败/超时策略：`waypoint_follower.stop_on_failure: true`，任一路点失败时上游不再前往后续路点，
+  机器人在失败位置停止；`waypoint_mission.py` 对当前路点计时（与单点共用 `single_goal_timeout=420 s`），
+  超时会取消 `FollowWaypoints` 目标、向 `/cmd_vel` 发布零速度并结束任务，记录
+  `action_result=timeout`、`timeout_index` 及该点/未执行点的状态，退出码为 `2`。
 
 **最终官方链运行结果**（`results/task3_waypoints.json`）：
 
@@ -271,10 +286,10 @@ waypoints:
 此前在 4 vCPU/实时因子 1.0 条件下，Point-LIO 在较长连续运动后曾发生漂移，导致早期尝试失败；
 最终通过提高 VM 到 8 vCPU、将仿真目标 RTF 降到 0.2、GICP 独立多线程并缩小路线后稳定完成。
 
-最终调用的自动等待包装脚本为
-`/mnt/hgfs/share/nav_ws_wait_nav_and_run_task3.sh`（仓库内逻辑：等待
-`lifecycle_manager_navigation ... Managed nodes are active`，再由任务脚本等待
-`map→base_footprint` TF 后立即发送路点）。这是为了避免在 4 vCPU 旧配置下等待过久而发生静止漂移。
+最终调用的自动等待包装脚本为仓库内的
+`scripts/wait_nav_and_run_waypoints.sh`：先等待
+`lifecycle_manager_navigation ... Managed nodes are active`，再由 `waypoint_mission.py`
+等待 `map→base_footprint` TF 后立即发送路点。这是为了避免在 4 vCPU 旧配置下等待过久而发生静止漂移。
 
 ## 5. 输入输出样例
 
@@ -297,12 +312,19 @@ waypoints:
 输入为 `config/waypoints.yaml` 的 4 个 `{x,y,yaw}`，调用：
 
 ```bash
-ros2 run nav_mission waypoint_mission.py
+ros2 run nav_mission wait_nav_and_run_waypoints.sh /tmp/nav2_sim.log
 ```
+
+也可在 Nav2 已激活并输出 `Managed nodes are active` 后直接运行底层入口
+`ros2 run nav_mission waypoint_mission.py`。任务通过 `nav2_msgs/action/FollowWaypoints`
+向 SMBU 配置的上游 `waypoint_follower` 发送**一次** `FollowWaypoints` 目标，不是循环调用单点导航。
 
 期望（成功时）输出 `overall_result=success`、`missed_waypoints=[]`，`waypoints[]` 每点包含
 `status`、`actual_stop_pose`、`position_error_m`、`yaw_error_rad`、`within_tolerance`、`elapsed_sec`。
 本次实际输出为 `overall_result=success`、`missed_waypoints=[]`、`action_result=success`，各点状态如上表。
+若某点失败，`stop_on_failure` 使上游在该点停止，后续点标记为 `not_executed`；
+若某点超过 `single_goal_timeout`，脚本取消目标、发布零速度并以 `timeout` 记录该点；
+两种情况均结束整条路线并以退出码 `2` 退出。
 
 ## 6. 官方链调试过程、历史失败原因与真值回退对照
 
