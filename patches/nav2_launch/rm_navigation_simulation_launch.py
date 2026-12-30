@@ -34,7 +34,6 @@ def generate_launch_description():
     # Create the launch configuration variables
     namespace = LaunchConfiguration("namespace")
     slam = LaunchConfiguration("slam")
-    ground_truth = LaunchConfiguration("ground_truth")
     terrain = LaunchConfiguration("terrain")
     world = LaunchConfiguration("world")
     map_yaml_file = LaunchConfiguration("map")
@@ -68,12 +67,6 @@ def generate_launch_description():
         "slam",
         default_value="False",
         description="Whether run a SLAM. If True, it will disable small_gicp and send static tf (map->odom)",
-    )
-
-    declare_ground_truth_cmd = DeclareLaunchArgument(
-        "ground_truth",
-        default_value="False",
-        description="VM fallback: use Gazebo ground-truth odometry and static map->odom; skips point_lio and small_gicp",
     )
 
     declare_terrain_cmd = DeclareLaunchArgument(
@@ -174,7 +167,6 @@ def generate_launch_description():
         launch_arguments={
             "namespace": namespace,
             "slam": slam,
-            "ground_truth": ground_truth,
             "terrain": terrain,
             "map": map_yaml_file,
             "prior_pcd_file": prior_pcd_file,
@@ -200,7 +192,6 @@ def generate_launch_description():
     # Declare the launch options
     ld.add_action(declare_namespace_cmd)
     ld.add_action(declare_slam_cmd)
-    ld.add_action(declare_ground_truth_cmd)
     ld.add_action(declare_terrain_cmd)
     ld.add_action(declare_world_cmd)
     ld.add_action(declare_map_yaml_cmd)

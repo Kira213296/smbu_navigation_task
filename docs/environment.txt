@@ -22,7 +22,7 @@ yaw_goal_tolerance_rad: 6.28 (upstream value; effectively ignores yaw)
 single_goal_timeout_sec: 420.0 (wall clock; upstream planning default was 60.0)
 initial_pose_wait_timeout_sec: 600.0 (wait for first map->base_footprint TF)
 
-official_localization_mode: slam:=False ground_truth:=False terrain:=False
+official_localization_mode: slam:=False terrain:=False
 official_localization_modules: point_lio + loam_interface + sensor_scan_generation + small_gicp_relocalization + Nav2 planner/controller
 small_gicp_final_config: num_threads=2, num_neighbors=10, global_leaf_size=0.25, registered_leaf_size=0.15, max_dist_sq=1.0
 small_gicp_node_executor: MultiThreadedExecutor, standalone executable small_gicp_relocalization_node
@@ -47,4 +47,3 @@ task3_official: success, 4/4 waypoints, action_status_code=4, missed_waypoints=[
 task3_waypoints: [(0.4,0.0),(0.7,0.0),(0.7,0.3),(0.4,0.3)] (0.9 m rectangular loop, two right-angle turns)
 task3_errors_m: [0.170597, 0.115108, 0.142094, 0.123427]
 task3_all_within_tolerance: true
-task3_ground_truth_fallback_reference: kept under results/reference_ground_truth only as non-acceptance debugging evidence; NOT used in final results

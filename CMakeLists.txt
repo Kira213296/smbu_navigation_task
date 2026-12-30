@@ -10,7 +10,6 @@ find_package(ament_cmake REQUIRED)
 install(PROGRAMS
   scripts/single_goal.py
   scripts/waypoint_mission.py
-  scripts/ground_truth_tf.py
   scripts/wait_nav_and_run_single_goal.sh
   scripts/wait_nav_and_run_waypoints.sh
   DESTINATION lib/${PROJECT_NAME}

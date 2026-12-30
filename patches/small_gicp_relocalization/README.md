@@ -25,7 +25,7 @@ rclcpp_components_register_node(${PROJECT_NAME}
 `small_gicp::small_gicp`）。
 
 `pb2025_nav_bringup/launch/localization_launch.py` 中的兼容补丁
-（见 `../ground_truth_launch/localization_launch.py`）把 `small_gicp_relocalization_node`
+（见 `../nav2_launch/localization_launch.py`）把 `small_gicp_relocalization_node`
 从 `nav2_container` 中移出，作为独立进程启动；否则 Nav2 的 `component_container_isolated`
 会让 GICP 配准阻塞 TF 发布。
 
@@ -42,4 +42,4 @@ max_dist_sq: 1.0
 
 最终在该配置下，任务一停发前/停发后单点导航与任务三四路点 `FollowWaypoints` 均成功；
 任务三四点误差为 `0.170597 / 0.115108 / 0.142094 / 0.123427 m`，全部 ≤0.20 m。
-调试过程与最终统一配置见根目录 README 第 4、6 节。
+最终统一配置与结果见根目录 README 第 4 节。

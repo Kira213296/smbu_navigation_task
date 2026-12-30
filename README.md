@@ -15,10 +15,6 @@ ROS 2 Humble 导航任务包，面向 SMBU `pb2025_sentry_nav` + `rmu_gazebo_sim
 > | 任务二 同一目标重跑 | **通过** | `task1_after.json`：`success`，位置误差 `0.072160 m` ≤ `0.20 m` |
 > | 任务三 四路点 `FollowWaypoints` | **通过** | `task3_waypoints.json`：`success`，4/4 路点，误差 `0.170597 / 0.115108 / 0.142094 / 0.123427 m`，`missed_waypoints=[]` |
 >
-> 本包中 `results/reference_ground_truth/` 保存了一套早期使用 Gazebo 真值里程计取得的“全成功”结果。
-> 那套结果**不满足任务书“定位直接使用上游模块”要求**，只作为调试对照；
-> 最终验收结果全部来自官方 `point_lio + small_gicp + Nav2` 链，未使用真值里程计。
->
 > 简而言之：**任务一、任务二、任务三均已在同一套最终官方链配置下成功完成。**
 
 ---
@@ -63,10 +59,9 @@ nav_mission/
 │   ├── single_goal.py
 │   ├── waypoint_mission.py
 │   ├── wait_nav_and_run_single_goal.sh  # 等导航生命周期 active 后立即运行单点任务
-│   ├── wait_nav_and_run_waypoints.sh    # 等导航生命周期 active 后立即运行路点任务
-│   └── ground_truth_tf.py              # 仅用于非合规对照实验的真值 TF 节点
+│   └── wait_nav_and_run_waypoints.sh    # 等导航生命周期 active 后立即运行路点任务
 ├── patches/
-│   ├── ground_truth_launch/            # 带 ground_truth/terrain 开关的 4 个 Nav2 launch
+│   ├── nav2_launch/                    # 官方定位链的 4 个 Nav2 launch 补丁
 │   └── small_gicp_relocalization/      # 官方 GICP 节点的慢 VM 兼容补丁与说明
 ├── docs/
 │   ├── environment.txt
@@ -76,8 +71,7 @@ nav_mission/
 └── results/
     ├── task1_before.json               # 官方链，停发前，成功
     ├── task1_after.json                # 官方链，停发后，成功
-    ├── task3_waypoints.json            # 官方链，四路点全部成功
-    └── reference_ground_truth/         # 非合规真值回退参考结果（不算验收）
+    └── task3_waypoints.json            # 官方链，四路点全部成功
 ```
 
 ## 3. 编译与启动
@@ -90,16 +84,16 @@ cd ~/nav_ws
 colcon build --symlink-install --packages-select nav_mission
 ```
 
-官方链运行还需要工作区中的以下慢 VM 兼容补丁（本工作区已应用，备份在 `~/nav_ws/.backup_*`）：
+运行还需要工作区中的以下兼容补丁（本工作区已应用，备份在 `~/nav_ws/.backup_*`）：
 
 - `small_gicp_relocalization` 源码补丁：并发回调组、互斥锁、当前仿真时间戳、降采样线程参数；
   `CMakeLists.txt` 注册独立节点时使用 `EXECUTOR MultiThreadedExecutor`；
 - `pb2025_nav_bringup/launch/localization_launch.py`：把 `small_gicp_relocalization_node` 作为独立进程启动；
-- 四个 Nav2 launch 文件增加 `ground_truth` 与 `terrain` 开关；
+- 四个 Nav2 launch 文件增加 `terrain` 开关（默认 `False`），并保留 GICP 独立进程；
 - `nav2_params.yaml` 的控制器限速、平滑器限速、超时/GICP 参数和到达容差；
 - `pb2025_robot_description` 停发 rplidar/相机实例（任务二）。
 
-补丁源码与说明见 `patches/`、[`docs/tf_stop_list.md`](docs/tf_stop_list.md) 与第 7 节。
+补丁源码与说明见 `patches/`、[`docs/tf_stop_list.md`](docs/tf_stop_list.md) 与第 6 节。
 
 ### 3.2 终端分配
 
@@ -131,12 +125,11 @@ source ~/nav_ws/install/setup.bash
 rm -f /tmp/nav2_sim.log
 PYTHONUNBUFFERED=1 stdbuf -oL -eL ros2 launch pb2025_nav_bringup \
   rm_navigation_simulation_launch.py \
-  world:=rmuc_2025 slam:=False ground_truth:=False terrain:=False use_rviz:=False \
+  world:=rmuc_2025 slam:=False terrain:=False use_rviz:=False \
   2>&1 | tee /tmp/nav2_sim.log
 ```
 
-- `slam:=False`：加载静态 `rmuc_2025` 地图；
-- `ground_truth:=False`：**启用官方 `point_lio + small_gicp_relocalization`**，不使用真值；
+- `slam:=False`：加载静态 `rmuc_2025` 地图，并启动官方 `point_lio + small_gicp_relocalization` 定位链；
 - `terrain:=False`：跳过 `terrain_analysis`/`terrain_analysis_ext`（动态体素障碍层已禁用，这两个节点不参与定位/规划/控制）；
 - 其余规划、代价地图、控制、行为树均为上游 Nav2 模块。
 
@@ -283,13 +276,11 @@ waypoints:
 2026-12-30 17:16:51 开始、17:18:36 结束，初始位姿接近 `map=(0,0)`。
 
 **结论**：任务三在官方链、8 vCPU、RTF 0.2 配置下完整通过。
-此前在 4 vCPU/实时因子 1.0 条件下，Point-LIO 在较长连续运动后曾发生漂移，导致早期尝试失败；
-最终通过提高 VM 到 8 vCPU、将仿真目标 RTF 降到 0.2、GICP 独立多线程并缩小路线后稳定完成。
 
 最终调用的自动等待包装脚本为仓库内的
 `scripts/wait_nav_and_run_waypoints.sh`：先等待
 `lifecycle_manager_navigation ... Managed nodes are active`，再由 `waypoint_mission.py`
-等待 `map→base_footprint` TF 后立即发送路点。这是为了避免在 4 vCPU 旧配置下等待过久而发生静止漂移。
+等待 `map→base_footprint` TF 后立即发送路点，避免启动等待过久导致静止漂移。
 
 ## 5. 输入输出样例
 
@@ -326,52 +317,13 @@ ros2 run nav_mission wait_nav_and_run_waypoints.sh /tmp/nav2_sim.log
 若某点超过 `single_goal_timeout`，脚本取消目标、发布零速度并以 `timeout` 记录该点；
 两种情况均结束整条路线并以退出码 `2` 退出。
 
-## 6. 官方链调试过程、历史失败原因与真值回退对照
-
-### 6.1 官方链在该 VM 上曾经不稳定的原因与最终解决
-
-本项目实际使用的是上游定位模块，没有用真值替代：
-
-- 在最初 4 vCPU 的软件渲染 VM 上，`point_lio` 在机器人静止时位姿接近原点；但一旦开始运动，会多次发散
-  （例如 Gazebo 真值机器人只在地图约 `(1.42,-0.09)` 时，Point-LIO 的 `odom->base` 已达
-  `(9.56,8.66,z=-14.57,yaw=135°)`）。
-- `small_gicp` 原始为 Composable 节点，GICP 配准时会阻塞同进程 TF 发布；修复为独立
-  `MultiThreadedExecutor` 进程并发发布后，TF 不再断，但当时定位仍受 Point-LIO 发散影响。
-- 最终把 VMware 虚拟机从 4 核提高到 **8 核**（内存仍 8 GB），将控制器降速到
-  `v_linear_max=0.4 m/s`、`v_angular_max=0.6 rad/s`，关闭未使用的 terrain 障碍分析，
-  把 GICP 设为 2 线程、地图体素 `0.25 m`、扫描体素 `0.15 m`，并将 Gazebo physics 插件的
-  目标 `real_time_factor` 降到 `0.2`。这给小算力仿真留出了余量。
-- 早期任务三曾在启动后等待人工检查几分钟，仿真时钟已走 84 s，Point-LIO 在静止等待中已漂移。
-  最终改为自动等待：先等 `lifecycle_manager_navigation` active，再在任务脚本内等
-  `map→base_footprint` TF（`initial_pose_wait_timeout=600 s`），第一帧一出现就立即发送任务。
-  同时把路点记录改为 20 Hz 采样中的最近到达位姿，避免控制器过冲或已开始下一段后采样的误差。
-- 尝试过无 GUI Gazebo 以节省 CPU，但 Ignition sensor 渲染线程在本环境出现 `light_bar_visual`
-  重复项段错误，已弃用；VMware 3D 加速下雷达点为 `inf/nan`，最终统一使用软件渲染。
-
-上述最终配置下，任务一停发前、任务二重跑、任务三 4 路点全部成功；任务三最远误差 0.1706 m。
-
-### 6.2 真值回退结果（仅参考，不算验收）
-
-早期为验证任务脚本、TF 裁剪和 `FollowWaypoints` 流程，加入了 `ground_truth:=True` 回退：
-由 `ground_truth_tf.py` 把 Gazebo `/chassis_odometry_gt` 转成 `odom->base_footprint`，跳过
-`point_lio/small_gicp`。该模式下三项任务都曾成功（结果保存在 `results/reference_ground_truth/`）：
-
-- `reference_ground_truth/task1_before.json`：`success`，误差约 `0.134 m`（旧容差 0.15 m）
-- `reference_ground_truth/task1_after.json`：`success`，误差约 `0.121 m`
-- `reference_ground_truth/task3_waypoints.json`：4/4 成功，总耗时 `23.209 s`
-- `docs/tf_before.pdf` / `docs/tf_after.pdf` 早期真值版已被官方链版本覆盖；
-  官方链当前版本同样显示 27→24 帧与三个停发帧。
-
-**这些真值结果不满足任务书“定位直接使用上游模块”，因此被明确排除在最终验收结果之外。**
-它们仅用于说明任务代码、TF 裁剪与路点 Action 流程本身可运行；不要让真值成功结果冒充官方链成功。
-
-## 7. 相对上游的改动范围
+## 6. 相对上游的改动范围
 
 | 文件/包 | 改动 | 原因 |
 | --- | --- | --- |
 | `small_gicp_relocalization/src/small_gicp_relocalization.cpp`、头文件、`CMakeLists.txt` | 独立 `MultiThreadedExecutor`；GICP 配准/TF 发布分离回调组；结果互斥锁；TF 用当前仿真时间；降采样显式线程数 | 慢 VM 下 GICP 配准会阻塞 `map->odom`；算法仍是上游 GICP |
-| `pb2025_nav_bringup/launch/localization_launch.py` | `small_gicp_relocalization_node` 独立进程启动；支持 `ground_truth`（默认 False） | 避免 GICP 阻塞同容器 TF；`ground_truth:=False` 为官方链 |
-| `rm_navigation_simulation_launch.py`、`bringup_launch.py`、`navigation_launch.py` | 增加 `ground_truth`（默认 False）与 `terrain`（默认 False）参数 | 控制可选回退与关闭无用 terrain 节点；官方链默认不启用真值 |
+| `pb2025_nav_bringup/launch/localization_launch.py` | `small_gicp_relocalization_node` 作为独立进程启动 | 避免 GICP 配准阻塞同容器 TF 发布 |
+| `rm_navigation_simulation_launch.py`、`bringup_launch.py`、`navigation_launch.py` | 增加 `terrain`（默认 `False`）参数 | 关闭未使用的 terrain 障碍分析节点 |
 | `nav2_params.yaml` | `timestamp_unit: 2→0`；关闭 local/global 的 `intensity_voxel_layer`；`stop_on_failure: false→true`；`xy_goal_tolerance: 0.15→0.20`；`v_linear≤0.4`、`v_angular≤0.6`、加减速与平滑器限速；GICP 2 线程/邻域 10/体素 0.25、0.15/`max_dist_sq=1.0`；`velocity_timeout: 5.0` | 慢 VM 下避免 Point-LIO 时间单位错误、误障碍、过冲与定位线程饥饿 |
 | `pb2025_robot_description/.../simulation_robot.sdf.xmacro` | 删除 `rplidar_a2`、`industrial_camera` 两个 `<xmacro_block>` | 任务二停发三个非核心 TF；备份见上 |
 | `pb_omni_pid_pursuit_controller` | 使用官方 `humble` 分支 | main 分支需要更新版 Nav2，Humble 编译不通过 |
@@ -382,15 +334,13 @@ ros2 run nav_mission wait_nav_and_run_waypoints.sh /tmp/nav2_sim.log
 未改规划器、控制器、行为树、costmap 或 Nav2 核心算法；`pb_omni_pid_pursuit_controller` 与
 `nav2_theta_star_planner` 等均为上游模块，仅调低了部分速度/容差配置。
 
-## 8. 交付与 Git
+## 7. 交付与 Git
 
 - 结果：`results/task1_before.json`、`results/task1_after.json`、`results/task3_waypoints.json`
   （三次均为官方链成功记录）。
 - TF：`docs/tf_before.pdf/.gv/_edges.txt`、`docs/tf_after.pdf/.gv/_edges.txt`、`docs/tf_stop_list.md`。
 - 环境：`docs/environment.txt`。
-- 参考（非合规）：`results/reference_ground_truth/`。
-- Git：仓库历史中较早提交 `b512fdf` 对应“真值回退”的初版；最终三次官方链成功结果以当前 HEAD 为准。
-  未配置远端，`git push` 未执行。
+- Git：`main` 分支；远端 `origin` 为 `https://github.com/Kira213296/smbu_navigation_task.git`。
 
 **最终状态**：任务一/二/三均在官方上游定位链上成功，且最终三次运行使用同一套
 8 vCPU、软件渲染、RTF 0.2、GICP 2 线程、`xy_goal_tolerance=0.20 m`、`single_goal_timeout=420 s` 配置。

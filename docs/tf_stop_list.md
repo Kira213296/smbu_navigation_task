@@ -1,6 +1,6 @@
 # 任务二：TF 树审计与非核心 TF 停发清单
 
-本文记录 `rmuc_2025` 仿真中任务二的**官方上游定位链**（`ground_truth:=False`）实际 TF 导出、停发对象、导航各模块使用的坐标系以及停发后重跑结果。
+本文记录 `rmuc_2025` 仿真中任务二的**官方上游定位链**实际 TF 导出、停发对象、导航各模块使用的坐标系以及停发后重跑结果。
 
 导出的原始文件均在本目录：
 
@@ -17,9 +17,9 @@ ros2 run tf2_tools view_frames --ros-args \
   -r /tf_static:=/red_standard_robot1/tf_static
 ```
 
-最终运行模式为上游官方定位：`slam:=False ground_truth:=False terrain:=False`，即
+最终运行模式为上游官方定位：`slam:=False terrain:=False`，即
 `point_lio` 提供里程计，`loam_interface` / `sensor_scan_generation` 发布 `odom -> base_footprint`，
-`small_gicp_relocalization` 发布 `map -> odom`；不是 Gazebo 真值。
+`small_gicp_relocalization` 发布 `map -> odom`；定位完全来自上述上游模块。
 
 | 导出 | 时间（CST） | 坐标系数 | 边数/变换数 | 证据文件 |
 | --- | --- | --- | --- | --- |

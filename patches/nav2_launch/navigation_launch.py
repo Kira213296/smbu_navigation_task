@@ -30,7 +30,6 @@ def generate_launch_description():
     bringup_dir = get_package_share_directory("pb2025_nav_bringup")
 
     namespace = LaunchConfiguration("namespace")
-    ground_truth = LaunchConfiguration("ground_truth")
     terrain = LaunchConfiguration("terrain")
     use_sim_time = LaunchConfiguration("use_sim_time")
     autostart = LaunchConfiguration("autostart")
@@ -72,12 +71,6 @@ def generate_launch_description():
 
     declare_namespace_cmd = DeclareLaunchArgument(
         "namespace", default_value="", description="Top-level namespace"
-    )
-
-    declare_ground_truth_cmd = DeclareLaunchArgument(
-        "ground_truth",
-        default_value="False",
-        description="Use nav_mission ground_truth_tf and skip point_lio-based auxiliary nodes",
     )
 
     declare_terrain_cmd = DeclareLaunchArgument(
@@ -152,29 +145,6 @@ def generate_launch_description():
         parameters=[configured_params],
     )
 
-    start_ground_truth_tf_cmd = Node(
-        package="nav_mission",
-        executable="ground_truth_tf.py",
-        name="ground_truth_tf",
-        output="screen",
-        condition=IfCondition(ground_truth),
-        parameters=[
-            {
-                "use_sim_time": use_sim_time,
-                "ground_truth_topic": "chassis_odometry_gt",
-                "odom_topic": "odometry",
-                "map_frame": "map",
-                "odom_frame": "odom",
-                "base_frame": "base_footprint",
-                # rmuc_2025 Gazebo spawn is world (3.4, 9.5); map origin is (0, 0).
-                "ground_truth_x_offset": -3.4,
-                "ground_truth_y_offset": -9.5,
-            }
-        ],
-        remappings=[("/tf", "tf"), ("/tf_static", "tf_static")],
-        arguments=["--ros-args", "--log-level", log_level],
-    )
-
     load_nodes = GroupAction(
         condition=IfCondition(PythonExpression(["not ", use_composition])),
         actions=[
@@ -185,7 +155,6 @@ def generate_launch_description():
                 output="screen",
                 respawn=use_respawn,
                 respawn_delay=2.0,
-                condition=IfCondition(PythonExpression(["not ", ground_truth])),
                 parameters=[configured_params],
                 arguments=["--ros-args", "--log-level", log_level],
             ),
@@ -196,7 +165,6 @@ def generate_launch_description():
                 output="screen",
                 respawn=use_respawn,
                 respawn_delay=2.0,
-                condition=IfCondition(PythonExpression(["not ", ground_truth])),
                 parameters=[configured_params],
                 arguments=["--ros-args", "--log-level", log_level],
             ),
@@ -379,9 +347,7 @@ def generate_launch_description():
     )
 
     load_composable_aux_nodes = LoadComposableNodes(
-        condition=IfCondition(
-            PythonExpression([use_composition, " and not ", ground_truth])
-        ),
+        condition=IfCondition(use_composition),
         target_container=container_name_full,
         composable_node_descriptions=[
             ComposableNode(
@@ -408,7 +374,6 @@ def generate_launch_description():
 
     # Declare the launch options
     ld.add_action(declare_namespace_cmd)
-    ld.add_action(declare_ground_truth_cmd)
     ld.add_action(declare_terrain_cmd)
     ld.add_action(declare_use_sim_time_cmd)
     ld.add_action(declare_params_file_cmd)
@@ -420,7 +385,6 @@ def generate_launch_description():
     # Add the actions to launch all of the navigation nodes
     ld.add_action(start_terrain_analysis_cmd)
     ld.add_action(start_terrain_analysis_ext_cmd)
-    ld.add_action(start_ground_truth_tf_cmd)
     ld.add_action(load_nodes)
     ld.add_action(load_composable_nodes)
     ld.add_action(load_composable_aux_nodes)

@@ -42,7 +42,6 @@ def generate_launch_description():
     # Create the launch configuration variables
     namespace = LaunchConfiguration("namespace")
     slam = LaunchConfiguration("slam")
-    ground_truth = LaunchConfiguration("ground_truth")
     terrain = LaunchConfiguration("terrain")
     map_yaml_file = LaunchConfiguration("map")
     prior_pcd_file = LaunchConfiguration("prior_pcd_file")
@@ -94,12 +93,6 @@ def generate_launch_description():
 
     declare_slam_cmd = DeclareLaunchArgument(
         "slam", default_value="False", description="Whether run a SLAM"
-    )
-
-    declare_ground_truth_cmd = DeclareLaunchArgument(
-        "ground_truth",
-        default_value="False",
-        description="Use Gazebo ground-truth odometry TF instead of point_lio/small_gicp",
     )
 
     declare_terrain_cmd = DeclareLaunchArgument(
@@ -190,8 +183,6 @@ def generate_launch_description():
                     "autostart": autostart,
                     "params_file": params_file,
                     "prior_pcd_file": prior_pcd_file,
-                    "ground_truth": ground_truth,
-                    "terrain": terrain,
                     "use_composition": use_composition,
                     "use_respawn": use_respawn,
                     "container_name": "nav2_container",
@@ -206,7 +197,7 @@ def generate_launch_description():
                     "use_sim_time": use_sim_time,
                     "autostart": autostart,
                     "params_file": params_file,
-                    "ground_truth": ground_truth,
+                    "terrain": terrain,
                     "use_composition": use_composition,
                     "use_respawn": use_respawn,
                     "container_name": "nav2_container",
@@ -225,7 +216,6 @@ def generate_launch_description():
     # Declare the launch options
     ld.add_action(declare_namespace_cmd)
     ld.add_action(declare_slam_cmd)
-    ld.add_action(declare_ground_truth_cmd)
     ld.add_action(declare_terrain_cmd)
     ld.add_action(declare_map_yaml_cmd)
     ld.add_action(declare_prior_pcd_file_cmd)

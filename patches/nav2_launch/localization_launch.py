@@ -19,7 +19,7 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, GroupAction, SetEnvironmentVariable
 from launch.conditions import IfCondition
-from launch.substitutions import LaunchConfiguration, PythonExpression
+from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import LoadComposableNodes, Node
 from launch_ros.descriptions import ComposableNode, ParameterFile
 from nav2_common.launch import RewrittenYaml
@@ -30,7 +30,6 @@ def generate_launch_description():
     bringup_dir = get_package_share_directory("pb2025_nav_bringup")
 
     namespace = LaunchConfiguration("namespace")
-    ground_truth = LaunchConfiguration("ground_truth")
     map_yaml_file = LaunchConfiguration("map")
     use_sim_time = LaunchConfiguration("use_sim_time")
     autostart = LaunchConfiguration("autostart")
@@ -65,12 +64,6 @@ def generate_launch_description():
 
     declare_namespace_cmd = DeclareLaunchArgument(
         "namespace", default_value="", description="Top-level namespace"
-    )
-
-    declare_ground_truth_cmd = DeclareLaunchArgument(
-        "ground_truth",
-        default_value="False",
-        description="Skip point_lio and small_gicp; ground-truth TF is provided by nav_mission",
     )
 
     declare_map_yaml_cmd = DeclareLaunchArgument(
@@ -130,7 +123,6 @@ def generate_launch_description():
         output="screen",
         respawn=use_respawn,
         respawn_delay=2.0,
-        condition=IfCondition(PythonExpression(["not ", ground_truth])),
         parameters=[
             configured_params,
             {"prior_pcd.prior_pcd_map_path": prior_pcd_file},
@@ -202,7 +194,6 @@ def generate_launch_description():
         output="screen",
         respawn=use_respawn,
         respawn_delay=2.0,
-        condition=IfCondition(PythonExpression(["not ", ground_truth])),
         parameters=[configured_params, {"prior_pcd_file": prior_pcd_file}],
         arguments=["--ros-args", "--log-level", log_level],
     )
@@ -216,7 +207,6 @@ def generate_launch_description():
 
     # Declare the launch options
     ld.add_action(declare_namespace_cmd)
-    ld.add_action(declare_ground_truth_cmd)
     ld.add_action(declare_map_yaml_cmd)
     ld.add_action(declare_use_sim_time_cmd)
     ld.add_action(declare_prior_pcd_file_cmd)
