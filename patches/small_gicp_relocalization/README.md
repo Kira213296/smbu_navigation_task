@@ -32,10 +32,10 @@ rclcpp_components_register_node(${PROJECT_NAME}
 `pb2025_nav_bringup/config/simulation/nav2_params.yaml` 的 `small_gicp_relocalization` 段：
 
 ```yaml
-num_threads: 1
-num_neighbors: 8
-global_leaf_size: 0.3
-registered_leaf_size: 0.2
+num_threads: 2
+num_neighbors: 10
+global_leaf_size: 0.25
+registered_leaf_size: 0.15
 max_dist_sq: 1.0
 ```
 

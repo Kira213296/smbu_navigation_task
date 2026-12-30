@@ -229,37 +229,40 @@ base_frame: base_footprint
 ### 4.4 任务三：官方链四路点（未通过，如实记录）
 
 `waypoint_mission.py` 直接向 Nav2 上游 `waypoint_follower` 服务发送 `FollowWaypoints` Action，
-不是循环调用 `NavigateToPose`。当前 `config/waypoints.yaml` 使用紧凑且净空充足的路线：
+不是循环调用 `NavigateToPose`。当前 `config/waypoints.yaml` 使用最短的矩形环线（0.9 m）：
 
 ```yaml
 frame_id: map
 waypoints:
   - {x: 0.4, y: 0.0, yaw: 0.0}
-  - {x: 0.8, y: 0.0, yaw: 0.0}
-  - {x: 1.2, y: 0.8, yaw: 1.5708}
-  - {x: 1.2, y: 1.2, yaw: 3.1416}
+  - {x: 0.7, y: 0.0, yaw: 1.5708}
+  - {x: 0.7, y: 0.3, yaw: 3.1416}
+  - {x: 0.4, y: 0.3, yaw: 3.1416}
 ```
 
-- 路点数量 4，第一个路点距起点 0.4 m，路线在 `(0.8,0)` 后转向东北并再转向北；
-- 路线总长约 1.69 m；静态地图净空：四点 `0.95 / 1.14 / 1.10 / 1.10 m`，三段最小净空 `0.95 / 1.01 / 1.10 m`；
+- 路点数量 4，第一个路点距起点 0.4 m，路线在 `(0.7,0)` 与 `(0.7,0.3)` 处各有一次直角转弯；
+- 路线总长约 0.90 m；静态地图净空：四点 `0.95 / 1.08 / 0.85 / 0.67 m`，三段最小净空 `0.95 / 0.85 / 0.67 m`；
 - `stop_on_failure` 在配置中为 `true`，19:47 运行时查询为 `Boolean value is: True`。
+- 每个中间路点的位姿采用任务执行期间 20 Hz（仿真时钟）采样中“离目标最近”的有效位姿，
+  避免在收到下一个路点反馈、机器人已开始移动后再采样的滞后误差。
 
 **最终官方链运行结果**（`results/task3_waypoints.json`）：
 
 | 索引 | 目标 `(x,y)` | 状态 | 位置误差 | 耗时 | 备注 |
 | --- | --- | --- | --- | --- | --- |
-| 0 | `(0.4, 0.0)` | `failed` | `6.292933 m` | `74.144 s` | 定位在运动后漂移，Nav2 放弃该点 |
-| 1 | `(0.8, 0.0)` | `not_executed` | — | — | 失败即停止 |
-| 2 | `(1.2, 0.8)` | `not_executed` | — | — | 未执行 |
-| 3 | `(1.2, 1.2)` | `not_executed` | — | — | 未执行 |
+| 0 | `(0.4, 0.0)` | `failed` | `9.152079 m` | `32.191 s` | 定位在运动后漂移，Nav2 放弃该点 |
+| 1 | `(0.7, 0.0)` | `not_executed` | — | — | 失败即停止 |
+| 2 | `(0.7, 0.3)` | `not_executed` | — | — | 未执行 |
+| 3 | `(0.4, 0.3)` | `not_executed` | — | — | 未执行 |
 
 汇总：`action_result=failed`、`action_status_code=6`（`ABORTED`）、`missed_waypoints=[0]`、
-`overall_result=failed`、`total_elapsed_sec=74.104`（`waypoint_mission.py` 进程退出码 `2`）。
+`overall_result=failed`、`total_elapsed_sec=32.161`（`waypoint_mission.py` 进程退出码 `2`）。
 `stop_on_failure` 按预期终止了后续路点，机器人不再前往未执行点。
 
-此前一次官方链尝试使用较长路线 `(0.4,0)→(1.2,0)→(1.2,2.4)→(1.6,2.4)`，完成了路点 0、1，
-在路点 2 失败并返回 `missed_waypoints=[2]`，路点 3 未执行；该次结果被最近一次运行覆盖，未作为交付 JSON，但
-共享日志 `nav_launch_official_task3b.log` 保留了该次中止记录。
+官方链先后使用过的其它路线也都没有完成 4 点。最好的一次是使用 1.69 m 路线、RTF 0.2 配置时，
+完成了路点 0、1（记录误差约 `0.0157 m`、`0.1288 m`），在路点 2 `(1.2,0.8)` 失败，路点 3 未执行；
+该次结果后被当前最终失败运行覆盖，未作为交付 JSON，但共享日志
+`nav_launch_rtf02_task3.log` 保留了该次记录。
 
 **结论**：任务三在官方链下没有完成整条路线。失败与任务书允许的“若中途失败，机器人停在失败位置并如实记录”
 处理行为一致，但不能算“按指定顺序到达全部路点”的成功运行。若课程验收要求任务三成功，则当前 4 核 VMware
@@ -305,8 +308,12 @@ ros2 run nav_mission waypoint_mission.py
 - `small_gicp` 原始为 Composable 节点，GICP 配准时会阻塞同进程 TF 发布；修复为独立
   `MultiThreadedExecutor` 进程并发发布后，TF 不再断，但定位仍受 Point-LIO 发散影响。
 - 已将控制器降速到 `v_linear_max=0.4 m/s`、`v_angular_max=0.6 rad/s`，关闭未使用的
-  terrain 障碍分析，并将 GICP 降到 1 线程、较粗体素；单点任务因此可以成功，
-  但多路点长路线仍会在运动一段时间后漂移。
+  terrain 障碍分析，并把 GICP 设为 2 线程、地图体素 `0.25 m`、扫描体素 `0.15 m`
+  （与任务一两次成功运行一致）。单点任务在此配置下可以成功，但多路点任务仍会漂移。
+- 为任务三最后几次尝试又把 Gazebo 世界 physics 插件的目标 `real_time_factor` 降到 `0.2`
+  （原目标为 1.0，实际 RTF 随负载波动）。RTF 0.2 时曾完成两个路点（0、1），但在去第三个路点时仍失败；
+  最后换成 0.9 m 矩形环线后又在第一个路点失败。**任务一两次成功结果采集于 RTF 修改之前**，
+  因此严格来说，三次最终运行没有使用完全相同的 physics pacing 配置；当前仓库保留了 RTF 0.2 的世界文件设置。
 - 尝试过无 GUI Gazebo 以节省 CPU，但 Ignition sensor 渲染线程在本环境直接段错误（`light_bar_visual`
   重复项），已弃用。
 
@@ -332,11 +339,11 @@ ros2 run nav_mission waypoint_mission.py
 | `small_gicp_relocalization/src/small_gicp_relocalization.cpp`、头文件、`CMakeLists.txt` | 独立 `MultiThreadedExecutor`；GICP 配准/TF 发布分离回调组；结果互斥锁；TF 用当前仿真时间；降采样显式线程数 | 慢 VM 下 GICP 配准会阻塞 `map->odom`；算法仍是上游 GICP |
 | `pb2025_nav_bringup/launch/localization_launch.py` | `small_gicp_relocalization_node` 独立进程启动；支持 `ground_truth`（默认 False） | 避免 GICP 阻塞同容器 TF；`ground_truth:=False` 为官方链 |
 | `rm_navigation_simulation_launch.py`、`bringup_launch.py`、`navigation_launch.py` | 增加 `ground_truth`（默认 False）与 `terrain`（默认 False）参数 | 控制可选回退与关闭无用 terrain 节点；官方链默认不启用真值 |
-| `nav2_params.yaml` | `timestamp_unit: 2→0`；关闭 local/global 的 `intensity_voxel_layer`；`stop_on_failure: false→true`；`xy_goal_tolerance: 0.15→0.20`；`v_linear≤0.4`、`v_angular≤0.6`、加减速与平滑器限速；GICP 轻量参数；`velocity_timeout: 5.0` | 慢 VM 下避免 Point-LIO 时间单位错误、误障碍、过冲与定位线程饥饿 |
+| `nav2_params.yaml` | `timestamp_unit: 2→0`；关闭 local/global 的 `intensity_voxel_layer`；`stop_on_failure: false→true`；`xy_goal_tolerance: 0.15→0.20`；`v_linear≤0.4`、`v_angular≤0.6`、加减速与平滑器限速；GICP 2 线程/邻域 10/体素 0.25、0.15/`max_dist_sq=1.0`；`velocity_timeout: 5.0` | 慢 VM 下避免 Point-LIO 时间单位错误、误障碍、过冲与定位线程饥饿 |
 | `pb2025_robot_description/.../simulation_robot.sdf.xmacro` | 删除 `rplidar_a2`、`industrial_camera` 两个 `<xmacro_block>` | 任务二停发三个非核心 TF；备份见上 |
 | `pb_omni_pid_pursuit_controller` | 使用官方 `humble` 分支 | main 分支需要更新版 Nav2，Humble 编译不通过 |
 | `small_gicp` 依赖 | 本地 `~/nav_ws/src/small_gicp`，relocalization 链接 `small_gicp::small_gicp`；构建补丁 | 离线编译 |
-| `rmu_gazebo_simulator` | `simple_competition_1v1.py` 补 shebang/chmod；安装 `xmacro`；软件渲染变量 | 仿真可启动、宏可展开 |
+| `rmu_gazebo_simulator` | `simple_competition_1v1.py` 补 shebang/chmod；安装 `xmacro`；软件渲染变量；`rmuc_2025_world.sdf` physics 插件设 `real_time_factor=0.2`、`max_step_size=0.001`（当前值，用于最后几次任务三尝试） | 仿真可启动、宏可展开；降低 CPU 争抢，但任务一两次成功结果采集于 RTF 修改前 |
 | `rmuc_2025.pcd` | 从 README 的 FlowUs 页面下载 121,206,237 字节先验点云并安装 | 官方 small_gicp 先验地图；SHA-256 `5e1bda92eacc6bc338b278a7032dfa49cc1a8eb1d1fee83d09d1d726750d717d`；不纳入 git |
 
 未改规划器、控制器、行为树、costmap 或 Nav2 核心算法；`pb_omni_pid_pursuit_controller` 与

@@ -1,7 +1,7 @@
 {
   "task": "task3_waypoint_mission",
-  "started_at": "2026-12-29T22:16:31+08:00",
-  "finished_at": "2026-12-29T22:17:46+08:00",
+  "started_at": "2026-12-30T16:40:13+08:00",
+  "finished_at": "2026-12-30T16:40:46+08:00",
   "map": "rmuc_2025",
   "goal_frame": "map",
   "base_frame": "base_footprint",
@@ -24,25 +24,25 @@
   "timed_out": false,
   "timeout_index": null,
   "goal_canceled": false,
-  "total_elapsed_sec": 74.104,
+  "total_elapsed_sec": 32.161,
   "initial_pose": {
     "frame_id": "map",
     "base_frame": "base_footprint",
-    "stamp": "179.049946670",
-    "x": -0.0010274204939266086,
-    "y": -0.007768235695328786,
-    "z": 0.007159636156123686,
-    "yaw": 7.683905631276348e-05,
-    "yaw_deg": 0.0044025536284894124,
+    "stamp": "35.599946670",
+    "x": 0.0006206007538991094,
+    "y": -0.01122706255296171,
+    "z": 0.005108942274868868,
+    "yaw": 0.00032487551448314415,
+    "yaw_deg": 0.01861399584702541,
     "quaternion": {
-      "x": -0.0011929154567999981,
-      "y": -0.0021047671829050635,
-      "z": 3.5908483538130586e-05,
-      "w": 0.9999970728049156
+      "x": -0.001379091719534447,
+      "y": -0.0022000510991572316,
+      "z": 0.00015940264935939558,
+      "w": 0.9999966162302678
     }
   },
   "feedback": {
-    "count": 1483,
+    "count": 644,
     "last_current_waypoint": 0
   },
   "waypoints": [
@@ -64,55 +64,32 @@
       "actual_stop_pose": {
         "frame_id": "map",
         "base_frame": "base_footprint",
-        "stamp": "195.949946670",
-        "x": 1.8264966965982243,
-        "y": -6.129120090180483,
-        "z": -15.706172917057568,
-        "yaw": -0.5876424710681392,
-        "yaw_deg": -33.66943345484296,
+        "stamp": "42.049946670",
+        "x": -8.747494319101527,
+        "y": -0.2896455572087609,
+        "z": -3.97862560266092,
+        "yaw": -1.5068684989234487,
+        "yaw_deg": -86.33720526952725,
         "quaternion": {
-          "x": -0.11904031719053626,
-          "y": 0.05362118125371914,
-          "z": -0.2850263583001322,
-          "w": 0.949586303017423
+          "x": -0.012693675003017204,
+          "y": -0.03407478419556776,
+          "z": -0.6833510278030592,
+          "w": 0.7291838948423408
         }
       },
-      "position_error_m": 6.292933,
-      "yaw_error_rad": 0.587642,
-      "yaw_error_deg": 33.6694,
+      "position_error_m": 9.152079,
+      "yaw_error_rad": 1.506868,
+      "yaw_error_deg": 86.3372,
       "within_tolerance": false,
-      "elapsed_sec": 74.144,
+      "elapsed_sec": 32.191,
       "error": null
     },
     {
       "index": 1,
       "target": {
         "frame_id": "map",
-        "x": 0.8,
+        "x": 0.7,
         "y": 0.0,
-        "yaw": 0.0,
-        "quaternion": {
-          "x": 0.0,
-          "y": 0.0,
-          "z": 0.0,
-          "w": 1.0
-        }
-      },
-      "status": "not_executed",
-      "actual_stop_pose": null,
-      "position_error_m": null,
-      "yaw_error_rad": null,
-      "yaw_error_deg": null,
-      "within_tolerance": false,
-      "elapsed_sec": null,
-      "error": null
-    },
-    {
-      "index": 2,
-      "target": {
-        "frame_id": "map",
-        "x": 1.2,
-        "y": 0.8,
         "yaw": 1.5708,
         "quaternion": {
           "x": 0.0,
@@ -131,11 +108,34 @@
       "error": null
     },
     {
+      "index": 2,
+      "target": {
+        "frame_id": "map",
+        "x": 0.7,
+        "y": 0.3,
+        "yaw": -3.1415853071795867,
+        "quaternion": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": -0.9999999999932537,
+          "w": 3.6732051032469938e-06
+        }
+      },
+      "status": "not_executed",
+      "actual_stop_pose": null,
+      "position_error_m": null,
+      "yaw_error_rad": null,
+      "yaw_error_deg": null,
+      "within_tolerance": false,
+      "elapsed_sec": null,
+      "error": null
+    },
+    {
       "index": 3,
       "target": {
         "frame_id": "map",
-        "x": 1.2,
-        "y": 1.2,
+        "x": 0.4,
+        "y": 0.3,
         "yaw": -3.1415853071795867,
         "quaternion": {
           "x": 0.0,

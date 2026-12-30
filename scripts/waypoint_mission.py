@@ -197,6 +197,8 @@ def main() -> int:
         started_wall = {0: time.monotonic()}
         completed_wall = {}
         sampled_poses = {}
+        best_pose_by_index = {}
+        best_error_by_index = {}
         feedback_state = {"count": 0, "last_current_waypoint": None, "last_log": 0.0}
         timeout_index = None
         final_pose = None
@@ -210,11 +212,14 @@ def main() -> int:
             if idx < 0 or idx >= n:
                 return
             if idx > active_index:
-                pose_now = tf_cache.try_pose(frame, base_frame)
                 for previous in range(active_index, idx):
                     completed_wall.setdefault(previous, now_wall)
-                    if pose_now is not None:
-                        sampled_poses[previous] = pose_now
+                    # FollowWaypoints publishes the next index only after the
+                    # previous NavigateToPose has already moved the robot. Use
+                    # the closest pose observed during the completed waypoint,
+                    # not the pose read when the next goal is already active.
+                    if previous in best_pose_by_index:
+                        sampled_poses[previous] = best_pose_by_index[previous]
                 active_index = idx
                 started_wall.setdefault(idx, now_wall)
                 node.get_logger().info(f"waypoint {idx} started (previous completed)")
@@ -224,6 +229,20 @@ def main() -> int:
                     f"FollowWaypoints feedback: current_waypoint={idx} "
                     f"completed={sorted(sampled_poses.keys())}"
                 )
+
+        def keep_closest_pose() -> None:
+            """Sample at 20 Hz (sim clock) while the active waypoint is served."""
+            pose_now = tf_cache.try_pose(frame, base_frame)
+            if pose_now is None or active_index >= n:
+                return
+            target = goals[active_index]
+            err = math.hypot(pose_now["x"] - target["x"], pose_now["y"] - target["y"])
+            old = best_error_by_index.get(active_index)
+            if old is None or err < old:
+                best_error_by_index[active_index] = err
+                best_pose_by_index[active_index] = pose_now
+
+        pose_timer = node.create_timer(0.05, keep_closest_pose)
 
         node.get_logger().info(
             f"sending {n} waypoints frame={frame}: "
